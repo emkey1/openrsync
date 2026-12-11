@@ -70,7 +70,8 @@ hash_slow(const void *buf, size_t len,
 	int32_t		 seed = htole32(sess->seed);
 
 	MD4_Init(&ctx);
-	MD4_Update(&ctx, buf, len);
+	if (len > 0)
+		MD4_Update(&ctx, buf, len);
 	MD4_Update(&ctx, (unsigned char *)&seed, sizeof(int32_t));
 	MD4_Final(md, &ctx);
 }
