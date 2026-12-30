@@ -99,6 +99,16 @@ blkhash_set(struct blktab *p, const struct blkset *bset)
 	for (i = 0; i < p->qsz; i++)
 		TAILQ_INIT(&p->q[i]);
 
+	/*
+	 * A file that is new to the other side has no blocks. Asked for none,
+	 * realloc() may give NULL, and glibc's does: that isn't a failure.
+	 */
+	if (bset->blksz == 0) {
+		free(p->blks);
+		p->blks = NULL;
+		return 1;
+	}
+
 	/* Fill in the hashtable. */
 
 	p->blks = reallocarray(p->blks, bset->blksz, sizeof(struct blkhash));

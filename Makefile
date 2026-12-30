@@ -23,14 +23,15 @@ OBJS	   = blocks.o \
 	     session.o \
 	     socket.o \
 	     symlinks.o \
-	     uploader.o
+	     uploader.o \
+	     zcompress.o
 ALLOBJS	   = $(OBJS) \
 	     main.o
 
 all: openrsync
 
 openrsync: $(ALLOBJS)
-	$(CC) -o $@ $(ALLOBJS) -lm $(LDADD_LIB_SOCKET) $(LDADD_SCAN_SCALED) $(LDFLAGS)
+	$(CC) -o $@ $(ALLOBJS) -lm -lz $(LDADD_LIB_SOCKET) $(LDADD_SCAN_SCALED) $(LDFLAGS)
 
 install: all
 	mkdir -p $(DESTDIR)$(BINDIR)

@@ -132,23 +132,12 @@ fargs_cmdline(struct sess *sess, const struct fargs *f, size_t *skip)
 		 * decision runs in check_file() on the receiving side,
 		 * which for a push is the peer, not us).
 		 *
-		 * CORRECTION: an earlier version of this comment claimed the
-		 * same-size/same-mtime/differing-content case was "confirmed
-		 * working end-to-end against another openrsync/smallclue
-		 * instance ... fast, no hang". That was wrong -- re-tested and
-		 * that exact case currently hangs (single file) or fails
-		 * immediately with "unexpected end of file" (directory sync via
-		 * -r) even smallclue-to-smallclue over a local socketpair, i.e.
-		 * this isn't only a foreign-peer problem. See TODO.md;
-		 * root-causing the checksum wire exchange itself is
-		 * unscoped/unfixed here.
-		 *
-		 * What IS fixed (main.c, see PSCAL_CHECKSUM_DEFAULT_TIMEOUT): -c
-		 * without an explicit --timeout now gets a bounded default poll
-		 * timeout, so any hang in this path -- against a foreign peer or
-		 * another openrsync/smallclue instance -- fails cleanly instead
-		 * of blocking forever. Pass --timeout=N yourself to override
-		 * that default, or --timeout=0 to force no timeout at all.
+		 * With one of our own at the other end it works, for a folder
+		 * and for a single file; smallclue's test_rsync.sh tests both.
+		 * GNU rsync also wants a checksum of each whole file, which we
+		 * don't send: a folder fails at once there, and with a single
+		 * file both ends wait. For that main.c gives -c a time limit
+		 * (PSCAL_CHECKSUM_DEFAULT_TIMEOUT) if there is no --timeout.
 		 */
 		addargs(&args, "-c");
 	if (verbose > 3)
